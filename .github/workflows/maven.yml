@@ -15,11 +15,18 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v2
-    - name: Set up JDK 11
-      uses: actions/setup-java@v2
+    - uses: actions/checkout@v4
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
       with:
-        java-version: '11'
-        distribution: 'adopt'
-    - name: Build with Maven
-      run: mvn -B package --file pom.xml
+        java-version: '17'
+        distribution: 'temurin'
+        cache: maven
+    - name: Build and test with Maven
+      run: mvn -B verify
+    - name: Upload runnable jar
+      uses: actions/upload-artifact@v4
+      with:
+        name: traktaverage-jar
+        path: target/traktaverage-*.jar
+        if-no-files-found: error

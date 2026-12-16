@@ -23,6 +23,10 @@ On first run you'll be asked to authorize the app on trakt.tv; the tokens are st
 
 ## How to use
 
+### Download the jar
+
+Every push to `master` builds the jar in GitHub Actions (artifact `traktaverage-jar` of the workflow run). Tagged versions (`git tag v0.1.0 && git push origin v0.1.0`) are published as a [release](../../releases) with the jar attached. Run it with `java -jar traktaverage-*.jar`.
+
 ### Build and run
 
 Requires JDK 11+ and Maven.
