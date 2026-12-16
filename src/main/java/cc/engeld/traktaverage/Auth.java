@@ -1,6 +1,7 @@
 package cc.engeld.traktaverage;
 
 import java.io.IOException;
+import java.io.PrintStream;
 
 import com.uwetrottmann.trakt5.entities.AccessToken;
 import com.uwetrottmann.trakt5.entities.DeviceCode;
@@ -17,6 +18,11 @@ public class Auth {
 
 	/** Makes sure the config holds a usable access token; returns false if none could be obtained. */
 	public static boolean authenticate(TraktOAuth oauth, Config config) throws IOException {
+		return authenticate(oauth, config, System.err);
+	}
+
+	/** Prompts and errors are written to {@code err}, keeping stdout free for the report. */
+	public static boolean authenticate(TraktOAuth oauth, Config config, PrintStream err) throws IOException {
 		String accessToken = config.get(Config.ACCESS_TOKEN);
 		if (accessToken != null && !isExpired(config, System.currentTimeMillis() / 1000)) {
 			return true;
@@ -29,11 +35,11 @@ public class Auth {
 				store(config, response.body);
 				return true;
 			}
-			System.err.println("Refreshing the access token failed (HTTP " + response.code
+			err.println("Refreshing the access token failed (HTTP " + response.code
 					+ "), starting a new login.");
 		}
 
-		return deviceFlow(oauth, config);
+		return deviceFlow(oauth, config, err);
 	}
 
 	static boolean isExpired(Config config, long nowSeconds) {
@@ -48,16 +54,16 @@ public class Auth {
 		}
 	}
 
-	private static boolean deviceFlow(TraktOAuth oauth, Config config) throws IOException {
+	private static boolean deviceFlow(TraktOAuth oauth, Config config, PrintStream err) throws IOException {
 		Result<DeviceCode> codeResponse = oauth.generateDeviceCode();
 		DeviceCode code = codeResponse.body;
 		if (!codeResponse.isSuccessful()) {
-			System.err.println("Could not request a device code (HTTP " + codeResponse.code + ").");
+			err.println("Could not request a device code (HTTP " + codeResponse.code + ").");
 			return false;
 		}
 
-		System.out.println("Open " + code.verification_url + " and enter the code: " + code.user_code);
-		System.out.println("Waiting for authorization...");
+		err.println("Open " + code.verification_url + " and enter the code: " + code.user_code);
+		err.println("Waiting for authorization...");
 
 		int interval = code.interval != null ? code.interval : DEFAULT_INTERVAL_SECONDS;
 		long deadline = System.currentTimeMillis() + (code.expires_in != null ? code.expires_in : 600) * 1000L;
@@ -86,16 +92,16 @@ public class Auth {
 			case 409:
 			case 410:
 			case 418:
-				System.err.println("Authorization failed (HTTP " + response.code
+				err.println("Authorization failed (HTTP " + response.code
 						+ "): code invalid, already used, expired or denied.");
 				return false;
 			default:
-				System.err.println("Unexpected response while waiting for authorization: HTTP " + response.code);
+				err.println("Unexpected response while waiting for authorization: HTTP " + response.code);
 				return false;
 			}
 		}
 
-		System.err.println("The device code expired before it was authorized.");
+		err.println("The device code expired before it was authorized.");
 		return false;
 	}
 

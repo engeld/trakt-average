@@ -1,0 +1,39 @@
+package cc.engeld.traktaverage;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+public class OptionsTest {
+	@Test
+	public void defaults() {
+		Options options = Options.parse(new String[0]);
+		assertEquals(Options.Format.TABLE, options.format);
+		assertFalse(options.episodes);
+		assertFalse(options.help);
+	}
+
+	@Test
+	public void formatAcceptsBothSyntaxesAndAnyCase() {
+		assertEquals(Options.Format.JSON, Options.parse(new String[] { "--format", "json" }).format);
+		assertEquals(Options.Format.JSON, Options.parse(new String[] { "--format=JSON" }).format);
+		assertTrue(Options.parse(new String[] { "--episodes", "-h" }).episodes);
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void unknownFormatIsRejected() {
+		Options.parse(new String[] { "--format", "xml" });
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void missingFormatValueIsRejected() {
+		Options.parse(new String[] { "--format" });
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void unknownOptionIsRejected() {
+		Options.parse(new String[] { "--nope" });
+	}
+}

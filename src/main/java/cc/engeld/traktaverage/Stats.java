@@ -18,9 +18,14 @@ public final class Stats {
 		return OptionalDouble.of((double) sum / values.size());
 	}
 
-	/** Two decimals, e.g. 8.50, or "n/a" if there is nothing to average. */
-	public static String format(OptionalDouble average) {
-		return average.isPresent() ? String.format(java.util.Locale.ROOT, "%.2f", average.getAsDouble()) : "n/a";
+	/** Rounds to two decimals; null if there is nothing to average. */
+	public static Double round(OptionalDouble average) {
+		return average.isPresent() ? Math.round(average.getAsDouble() * 100) / 100.0 : null;
+	}
+
+	/** Two decimals, e.g. 8.50, or "n/a" if there is nothing to show. */
+	public static String format(Double average) {
+		return average == null ? "n/a" : String.format(java.util.Locale.ROOT, "%.2f", average);
 	}
 
 	/** e.g. S01E05, S10E12 */

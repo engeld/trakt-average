@@ -42,6 +42,16 @@ Run with a custom config location:
 java -Dapp.properties=/path/to/app.properties -jar target/traktaverage-0.0.1-SNAPSHOT.jar
 ```
 
+### Options
+
+| Option | Description |
+| --- | --- |
+| `--format table\|json` | Output format, default `table`. JSON is written to stdout only (prompts and warnings go to stderr), so it can be piped. |
+| `--episodes` | List every rated episode in the table output. |
+| `--help` | Show usage. |
+
+For every show the report lists, per season and for the whole show, the number of rated episodes, the calculated average (two decimals) and the rating currently on Trakt. The show average is taken over all rated episodes, not over the season averages.
+
 ### Run tests
 
 ```

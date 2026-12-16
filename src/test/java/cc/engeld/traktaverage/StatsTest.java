@@ -32,8 +32,9 @@ public class StatsTest {
 
 	@Test
 	public void formatUsesTwoDecimals() {
-		assertEquals("8.50", Stats.format(Stats.average(Arrays.asList(8, 9))));
-		assertEquals("n/a", Stats.format(Stats.average(null)));
+		assertEquals("8.50", Stats.format(Stats.round(Stats.average(Arrays.asList(8, 9)))));
+		assertEquals("6.67", Stats.format(Stats.round(Stats.average(Arrays.asList(6, 7, 7)))));
+		assertEquals("n/a", Stats.format(Stats.round(Stats.average(null))));
 	}
 
 	@Test

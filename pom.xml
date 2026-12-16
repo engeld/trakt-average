@@ -30,16 +30,6 @@
 			<artifactId>trakt-java</artifactId>
 			<version>6.16.0</version>
 		</dependency>
-		<dependency>
-			<groupId>org.apache.logging.log4j</groupId>
-			<artifactId>log4j-api</artifactId>
-			<version>2.25.5</version>
-		</dependency>
-		<dependency>
-			<groupId>org.apache.logging.log4j</groupId>
-			<artifactId>log4j-core</artifactId>
-			<version>2.25.5</version>
-		</dependency>
 	</dependencies>
 
 	<build>
@@ -104,11 +94,8 @@
 							<transformers>
 								<transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
 									<mainClass>cc.engeld.traktaverage.App</mainClass>
-									<manifestEntries>
-										<Multi-Release>true</Multi-Release>
-									</manifestEntries>
+									
 								</transformer>
-								<transformer implementation="com.github.edwgiz.maven_shade_plugin.log4j2_cache_transformer.PluginsCacheFileTransformer" />
 							</transformers>
 							<filters>
 								<filter>
@@ -123,13 +110,6 @@
 						</configuration>
 					</execution>
 				</executions>
-				<dependencies>
-					<dependency>
-						<groupId>com.github.edwgiz</groupId>
-						<artifactId>maven-shade-plugin.log4j2-cachefile-transformer</artifactId>
-						<version>2.15</version>
-					</dependency>
-				</dependencies>
 			</plugin>
 		</plugins>
 	</build>

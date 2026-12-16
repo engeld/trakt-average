@@ -4,7 +4,9 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.PrintStream;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
@@ -22,6 +24,8 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
 public class AuthTest {
+	private static final PrintStream QUIET = new PrintStream(new ByteArrayOutputStream());
+
 	@Rule
 	public TemporaryFolder tmp = new TemporaryFolder();
 
@@ -77,7 +81,7 @@ public class AuthTest {
 	@Test
 	public void deviceFlowPollsUntilAuthorizedAndStoresTokensWithoutSecret() throws IOException {
 		Config config = config();
-		assertTrue(Auth.authenticate(oauth(), config));
+		assertTrue(Auth.authenticate(oauth(), config, QUIET));
 
 		assertEquals(2, tokenPolls.get());
 		assertEquals("AT", Config.load(config.getFile()).get(Config.ACCESS_TOKEN));
@@ -92,7 +96,7 @@ public class AuthTest {
 	@Test
 	public void deniedAuthorizationFails() throws IOException {
 		tokenStatusAfterPending = 418;
-		assertFalse(Auth.authenticate(oauth(), config()));
+		assertFalse(Auth.authenticate(oauth(), config(), QUIET));
 	}
 
 	@Test
@@ -101,7 +105,7 @@ public class AuthTest {
 		config.set(Config.ACCESS_TOKEN, "old");
 		config.set(Config.REFRESH_TOKEN, "oldRT");
 		config.set(Config.TOKEN_EXPIRES_AT, "1");
-		assertTrue(Auth.authenticate(oauth(), config));
+		assertTrue(Auth.authenticate(oauth(), config, QUIET));
 
 		assertEquals(0, tokenPolls.get());
 		assertEquals("AT2", config.get(Config.ACCESS_TOKEN));
