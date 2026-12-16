@@ -45,6 +45,7 @@ java -jar traktaverage-*.jar [options]
 | Option | Description |
 | --- | --- |
 | `--format table\|json` | Output format, default `table`. JSON goes to stdout only (prompts and warnings go to stderr), so it can be piped. |
+| `--show TITLE` | Only shows whose title contains TITLE (case-insensitive). Also skips loading season details for all other shows, so it is much faster. |
 | `--no-episodes` | Only list seasons and shows, not every rated episode (table output). |
 | `--sync-seasons` | Preview setting each season's Trakt rating to its rounded average (preview goes to stderr). |
 | `--sync-shows` | Same for shows: preview setting each show's Trakt rating to the average of all its episodes. |

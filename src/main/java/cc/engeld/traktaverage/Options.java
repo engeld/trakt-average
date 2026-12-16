@@ -8,8 +8,9 @@ public class Options {
 		TABLE, JSON
 	}
 
-	public static final String USAGE = "Usage: traktaverage [--format table|json] [--no-episodes] [--sync-seasons] [--sync-shows] [--apply] [--help]\n"
+	public static final String USAGE = "Usage: traktaverage [--format table|json] [--show TITLE] [--no-episodes] [--sync-seasons] [--sync-shows] [--apply] [--help]\n"
 			+ "  --format   output format (default: table)\n"
+			+ "  --show     only shows whose title contains TITLE (case-insensitive)\n"
 			+ "  --no-episodes only list seasons and shows, not every rated episode (table output)\n"
 			+ "  --sync-seasons set each fully rated season's Trakt rating to its rounded average;\n"
 			+ "                 only previews the changes unless --apply is given\n"
@@ -22,6 +23,7 @@ public class Options {
 	public boolean syncSeasons;
 	public boolean syncShows;
 	public boolean apply;
+	public String show; // title filter, null for all shows
 	public boolean help;
 
 	public static Options parse(String[] args) {
@@ -40,6 +42,17 @@ public class Options {
 				options.apply = true;
 			} else if (arg.equals("--no-episodes")) {
 				options.episodes = false;
+			} else if (arg.equals("--show") || arg.startsWith("--show=")) {
+				if (arg.contains("=")) {
+					options.show = arg.substring(arg.indexOf('=') + 1);
+				} else if (i + 1 < args.length) {
+					options.show = args[++i];
+				} else {
+					throw new IllegalArgumentException("--show needs a title");
+				}
+				if (options.show.isBlank()) {
+					throw new IllegalArgumentException("--show needs a title");
+				}
 			} else if (arg.equals("--format") || arg.startsWith("--format=")) {
 				String value;
 				if (arg.contains("=")) {

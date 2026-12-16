@@ -48,7 +48,12 @@ public class App {
 			trakt.accessToken(config.require(Config.ACCESS_TOKEN));
 			RatingsClient ratings = new RatingsClient(trakt.users(), trakt.seasons());
 
-			Map<Integer, Map<Integer, List<RatedEpisode>>> episodes = Grouping.episodesByShowAndSeason(ratings.episodes());
+			Map<Integer, Map<Integer, List<RatedEpisode>>> episodes = Grouping
+					.filterByTitle(Grouping.episodesByShowAndSeason(ratings.episodes()), options.show);
+			if (episodes.isEmpty() && options.show != null) {
+				System.err.println("No rated show matches '" + options.show + "'.");
+				System.exit(1);
+			}
 			List<ShowSummary> summaries = Summaries.build(episodes, loadSeasons(ratings), loadShows(ratings),
 					loadEpisodeCounts(ratings, episodes.keySet()));
 			System.out.print(options.formatter().format(summaries));

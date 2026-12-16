@@ -37,4 +37,15 @@ public class OptionsTest {
 	public void unknownOptionIsRejected() {
 		Options.parse(new String[] { "--nope" });
 	}
+
+	@Test
+	public void showAcceptsBothSyntaxes() {
+		assertEquals("Dark", Options.parse(new String[] { "--show", "Dark" }).show);
+		assertEquals("The Wilds", Options.parse(new String[] { "--show=The Wilds" }).show);
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void showNeedsATitle() {
+		Options.parse(new String[] { "--show" });
+	}
 }

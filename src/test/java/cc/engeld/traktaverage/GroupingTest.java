@@ -93,4 +93,15 @@ public class GroupingTest {
 		assertEquals(2, shows.size());
 		assertEquals(b, shows.get(2));
 	}
+
+	@Test
+	public void filterByTitleMatchesSubstringsIgnoringCase() {
+		List<RatedEpisode> episodes = Arrays.asList(episode(show(1, "Dark"), 1, 1, Rating.GOOD),
+				episode(show(2, "Dark Matter"), 1, 1, Rating.GOOD), episode(show(3, "Glee"), 1, 1, Rating.GOOD));
+		Map<Integer, Map<Integer, List<RatedEpisode>>> grouped = Grouping.episodesByShowAndSeason(episodes);
+		assertEquals(2, Grouping.filterByTitle(grouped, "dARK").size());
+		assertEquals(1, Grouping.filterByTitle(grouped, "glee").size());
+		assertEquals(0, Grouping.filterByTitle(grouped, "nothing").size());
+		assertEquals(3, Grouping.filterByTitle(grouped, null).size());
+	}
 }

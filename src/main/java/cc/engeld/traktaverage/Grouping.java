@@ -41,4 +41,21 @@ public final class Grouping {
 		}
 		return indexed;
 	}
+
+	/** Keeps only shows whose title contains the text, ignoring case; null or blank keeps everything. */
+	public static Map<Integer, Map<Integer, List<RatedEpisode>>> filterByTitle(
+			Map<Integer, Map<Integer, List<RatedEpisode>>> episodes, String title) {
+		if (title == null || title.isBlank()) {
+			return episodes;
+		}
+		String needle = title.toLowerCase(java.util.Locale.ROOT);
+		Map<Integer, Map<Integer, List<RatedEpisode>>> filtered = new TreeMap<>();
+		episodes.forEach((showId, seasons) -> {
+			String showTitle = seasons.values().iterator().next().get(0).show.title;
+			if (showTitle != null && showTitle.toLowerCase(java.util.Locale.ROOT).contains(needle)) {
+				filtered.put(showId, seasons);
+			}
+		});
+		return filtered;
+	}
 }
