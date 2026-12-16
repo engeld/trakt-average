@@ -23,7 +23,7 @@ public class TableFormatter implements ReportFormatter {
 			List<String[]> rows = new ArrayList<>();
 			rows.add(new String[] { "", "Rated eps", "Average", "Trakt" });
 			for (SeasonSummary season : show.seasons) {
-				rows.add(new String[] { "Season " + season.number, String.valueOf(season.ratedEpisodes),
+				rows.add(new String[] { "Season " + season.number, rated(season.ratedEpisodes, season.totalEpisodes),
 						Stats.format(season.average), rating(season.traktRating) });
 				if (withEpisodes) {
 					for (EpisodeSummary episode : season.episodes) {
@@ -32,13 +32,17 @@ public class TableFormatter implements ReportFormatter {
 					}
 				}
 			}
-			rows.add(new String[] { "Show", String.valueOf(show.ratedEpisodes), Stats.format(show.average),
+			rows.add(new String[] { "Show", rated(show.ratedEpisodes, show.totalEpisodes), Stats.format(show.average),
 					rating(show.traktRating) });
 
 			appendTable(out, rows);
 			out.append('\n');
 		}
 		return out.toString();
+	}
+
+	private static String rated(int rated, Integer total) {
+		return total == null ? String.valueOf(rated) : rated + "/" + total;
 	}
 
 	private static String rating(Integer rating) {

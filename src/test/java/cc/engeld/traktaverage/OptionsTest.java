@@ -11,7 +11,7 @@ public class OptionsTest {
 	public void defaults() {
 		Options options = Options.parse(new String[0]);
 		assertEquals(Options.Format.TABLE, options.format);
-		assertFalse(options.episodes);
+		assertTrue(options.episodes);
 		assertFalse(options.help);
 	}
 
@@ -20,6 +20,7 @@ public class OptionsTest {
 		assertEquals(Options.Format.JSON, Options.parse(new String[] { "--format", "json" }).format);
 		assertEquals(Options.Format.JSON, Options.parse(new String[] { "--format=JSON" }).format);
 		assertTrue(Options.parse(new String[] { "--episodes", "-h" }).episodes);
+		assertFalse(Options.parse(new String[] { "--no-episodes" }).episodes);
 	}
 
 	@Test(expected = IllegalArgumentException.class)

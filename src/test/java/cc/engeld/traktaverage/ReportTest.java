@@ -5,7 +5,10 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.Test;
 
@@ -55,9 +58,16 @@ public class ReportTest {
 		traktShow.show = show;
 		traktShow.rating = Rating.GOOD;
 
+		Map<Integer, Integer> counts = new HashMap<>();
+		counts.put(0, 3); // specials: not counted unless rated
+		counts.put(1, 10);
+		counts.put(2, 8);
+		counts.put(3, 12); // not rated at all
+
 		return Summaries.build(Grouping.episodesByShowAndSeason(episodes),
 				withTraktRatings ? Grouping.seasonsByShowAndNumber(Arrays.asList(traktSeason)) : null,
-				withTraktRatings ? Grouping.showsById(Arrays.asList(traktShow)) : null);
+				withTraktRatings ? Grouping.showsById(Arrays.asList(traktShow)) : null,
+				withTraktRatings ? Collections.singletonMap(1, counts) : null);
 	}
 
 	@Test
@@ -65,6 +75,8 @@ public class ReportTest {
 		ShowSummary show = summaries(true).get(0);
 
 		assertEquals(5, show.ratedEpisodes);
+		assertEquals(Integer.valueOf(30), show.totalEpisodes); // 10 + 8 + 12, without specials
+		assertEquals(Integer.valueOf(10), show.seasons.get(0).totalEpisodes);
 		assertEquals(6.8, show.average, 0.0001);
 		assertEquals(Integer.valueOf(7), show.traktRating);
 		assertEquals(6.0, show.seasons.get(0).average, 0.0001);
@@ -73,10 +85,22 @@ public class ReportTest {
 	}
 
 	@Test
+	public void episodesAreListedInEpisodeOrder() {
+		Show show = show(1, "Show");
+		List<ShowSummary> summaries = Summaries.build(Grouping.episodesByShowAndSeason(
+				Arrays.asList(episode(show, 1, 9, 7), episode(show, 1, 2, 7), episode(show, 1, 5, 7))), null, null, null);
+
+		assertEquals("S01E02", summaries.get(0).seasons.get(0).episodes.get(0).code);
+		assertEquals("S01E09", summaries.get(0).seasons.get(0).episodes.get(2).code);
+	}
+
+	@Test
 	public void missingTraktRatingsAreTolerated() {
 		ShowSummary show = summaries(false).get(0);
 		assertNull(show.traktRating);
 		assertNull(show.seasons.get(0).traktRating);
+		assertNull(show.totalEpisodes);
+		assertNull(show.seasons.get(0).totalEpisodes);
 	}
 
 	@Test
@@ -86,13 +110,13 @@ public class ReportTest {
 
 		assertEquals("Some Show", lines[0]);
 		assertTrue(lines[1].matches("  +Rated eps  Average  Trakt"));
-		assertTrue(lines[3].matches("  Season 1 +4  +6\\.00  +6"));
-		assertTrue(lines[4].matches("  Season 2 +1  +10\\.00  +-"));
-		assertTrue(lines[6].matches("  Show +5  +6\\.80  +7"));
+		assertTrue(lines[3].matches("  Season 1 +4/10  +6\\.00  +6"));
+		assertTrue(lines[4].matches("  Season 2 +1/8  +10\\.00  +-"));
+		assertTrue(lines[6].matches("  Show +5/30  +6\\.80  +7"));
 	}
 
 	@Test
-	public void tableListsEpisodesOnRequest() {
+	public void tableListsEpisodesUnlessDisabled() {
 		String table = new TableFormatter(true).format(summaries(true));
 		assertTrue(table.contains("S01E02 Ep 2"));
 		assertTrue(table.contains("S02E01 Ep 1"));

@@ -8,13 +8,13 @@ public class Options {
 		TABLE, JSON
 	}
 
-	public static final String USAGE = "Usage: traktaverage [--format table|json] [--episodes] [--help]\n"
+	public static final String USAGE = "Usage: traktaverage [--format table|json] [--no-episodes] [--help]\n"
 			+ "  --format   output format (default: table)\n"
-			+ "  --episodes list every rated episode in the table output\n"
+			+ "  --no-episodes only list seasons and shows, not every rated episode (table output)\n"
 			+ "  --help     show this help";
 
 	public Format format = Format.TABLE;
-	public boolean episodes;
+	public boolean episodes = true;
 	public boolean help;
 
 	public static Options parse(String[] args) {
@@ -25,6 +25,8 @@ public class Options {
 				options.help = true;
 			} else if (arg.equals("--episodes")) {
 				options.episodes = true;
+			} else if (arg.equals("--no-episodes")) {
+				options.episodes = false;
 			} else if (arg.equals("--format") || arg.startsWith("--format=")) {
 				String value;
 				if (arg.contains("=")) {

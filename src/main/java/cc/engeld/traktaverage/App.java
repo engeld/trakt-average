@@ -2,8 +2,16 @@ package cc.engeld.traktaverage;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import com.uwetrottmann.trakt5.TraktV2;
+import com.uwetrottmann.trakt5.entities.RatedEpisode;
 import com.uwetrottmann.trakt5.entities.RatedSeason;
 import com.uwetrottmann.trakt5.entities.RatedShow;
 
@@ -38,10 +46,11 @@ public class App {
 
 			TraktV2 trakt = new TraktV2(clientId);
 			trakt.accessToken(config.require(Config.ACCESS_TOKEN));
-			RatingsClient ratings = new RatingsClient(trakt.users());
+			RatingsClient ratings = new RatingsClient(trakt.users(), trakt.seasons());
 
-			List<ShowSummary> summaries = Summaries.build(
-					Grouping.episodesByShowAndSeason(ratings.episodes()), loadSeasons(ratings), loadShows(ratings));
+			Map<Integer, Map<Integer, List<RatedEpisode>>> episodes = Grouping.episodesByShowAndSeason(ratings.episodes());
+			List<ShowSummary> summaries = Summaries.build(episodes, loadSeasons(ratings), loadShows(ratings),
+					loadEpisodeCounts(ratings, episodes.keySet()));
 			System.out.print(options.formatter().format(summaries));
 		} catch (IllegalStateException | IOException e) {
 			System.err.println(e.getMessage());
@@ -49,7 +58,7 @@ public class App {
 		}
 	}
 
-	private static java.util.Map<Integer, java.util.Map<Integer, RatedSeason>> loadSeasons(RatingsClient ratings) {
+	private static Map<Integer, Map<Integer, RatedSeason>> loadSeasons(RatingsClient ratings) {
 		try {
 			return Grouping.seasonsByShowAndNumber(ratings.seasons());
 		} catch (IOException e) {
@@ -58,12 +67,42 @@ public class App {
 		}
 	}
 
-	private static java.util.Map<Integer, RatedShow> loadShows(RatingsClient ratings) {
+	private static Map<Integer, RatedShow> loadShows(RatingsClient ratings) {
 		try {
 			return Grouping.showsById(ratings.shows());
 		} catch (IOException e) {
 			System.err.println("Warning: " + e.getMessage() + "; Trakt show ratings are missing from the report.");
 			return null;
 		}
+	}
+
+	/** Total episodes per season of every show; shows that fail to load are left out. */
+	private static Map<Integer, Map<Integer, Integer>> loadEpisodeCounts(RatingsClient ratings, Set<Integer> showIds) {
+		Map<Integer, Map<Integer, Integer>> counts = new ConcurrentHashMap<>();
+		AtomicInteger done = new AtomicInteger();
+		AtomicInteger failed = new AtomicInteger();
+		ExecutorService pool = Executors.newFixedThreadPool(4);
+		for (Integer showId : showIds) {
+			pool.execute(() -> {
+				try {
+					counts.put(showId, ratings.episodeCounts(showId));
+				} catch (IOException e) {
+					failed.incrementAndGet();
+				}
+				System.err.print("\rLoading season details: " + done.incrementAndGet() + "/" + showIds.size());
+			});
+		}
+		pool.shutdown();
+		try {
+			pool.awaitTermination(1, TimeUnit.HOURS);
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+		}
+		System.err.println();
+		if (failed.get() > 0) {
+			System.err.println("Warning: could not load season details for " + failed.get()
+					+ " show(s); their episode totals are missing.");
+		}
+		return counts;
 	}
 }
