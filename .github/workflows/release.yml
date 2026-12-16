@@ -1,10 +1,13 @@
 name: Release
 
-# Every push to master that builds and passes the tests is published as a new
+# Every code change (src/ or pom.xml) pushed to master that passes the tests is published as a new
 # patch release (v0.1.0, v0.1.1, ...) with the runnable jar attached.
 on:
   push:
     branches: [ master ]
+    paths:
+      - 'src/**'
+      - 'pom.xml'
 
 permissions:
   contents: write

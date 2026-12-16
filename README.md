@@ -25,7 +25,7 @@ On first run you'll be asked to authorize the app on trakt.tv; the tokens are st
 
 ### Download the jar
 
-Every push to `master` that passes the tests is published automatically as a new [release](../../releases) (`v0.1.0`, `v0.1.1`, ...) with the runnable jar attached. Run it with `java -jar traktaverage-*.jar`. Pull requests are built and tested too, and their jar is available as the `traktaverage-jar` workflow artifact.
+Every code change (`src/` or `pom.xml`) pushed to `master` that passes the tests is published automatically as a new [release](../../releases) (`v0.1.0`, `v0.1.1`, ...) with the runnable jar attached. Run it with `java -jar traktaverage-*.jar`. Pull requests are built and tested too, and their jar is available as the `traktaverage-jar` workflow artifact.
 
 ### Build and run
 
