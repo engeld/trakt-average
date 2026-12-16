@@ -47,14 +47,17 @@ java -jar traktaverage-*.jar [options]
 | `--format table\|json` | Output format, default `table`. JSON goes to stdout only (prompts and warnings go to stderr), so it can be piped. |
 | `--no-episodes` | Only list seasons and shows, not every rated episode (table output). |
 | `--sync-seasons` | Preview setting each season's Trakt rating to its rounded average (preview goes to stderr). |
-| `--apply` | With `--sync-seasons`: actually write the ratings to Trakt. |
+| `--sync-shows` | Same for shows: preview setting each show's Trakt rating to the average of all its episodes. |
+| `--apply` | With `--sync-seasons` and/or `--sync-shows`: actually write the ratings to Trakt. |
 | `--help` | Show usage. |
 
 For every show the report lists, per season and for the whole show, the number of rated episodes out of all episodes (`6/18`), the calculated average (two decimals) and the rating currently on Trakt. The show average is taken over all rated episodes, not over the season averages.
 
-### Writing season ratings back
+### Writing ratings back
 
-`--sync-seasons` only considers seasons where **every** episode is rated (unaired episodes count towards the total) and skips specials. The new rating is the average rounded half up to 1-10; seasons that already have that rating are left alone. Nothing is written without `--apply`. Show ratings are not written.
+`--sync-seasons` only considers seasons where **every** episode is rated (unaired episodes count towards the total) and skips specials. `--sync-shows` only considers shows where every episode is rated; the show rating is the average over all its episodes, not over the season ratings. The new rating is the average rounded half up to 1-10; seasons and shows that already have that rating are left alone. Nothing is written without `--apply`.
+
+Ratings are fetched page by page, and requests rejected by Trakt's rate limit (HTTP 429) are retried after the `Retry-After` delay.
 
 ## Development
 

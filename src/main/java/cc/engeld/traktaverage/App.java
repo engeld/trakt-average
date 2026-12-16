@@ -44,7 +44,7 @@ public class App {
 				System.exit(1);
 			}
 
-			TraktV2 trakt = new TraktV2(clientId);
+			TraktV2 trakt = new TraktClient(clientId);
 			trakt.accessToken(config.require(Config.ACCESS_TOKEN));
 			RatingsClient ratings = new RatingsClient(trakt.users(), trakt.seasons());
 
@@ -52,8 +52,8 @@ public class App {
 			List<ShowSummary> summaries = Summaries.build(episodes, loadSeasons(ratings), loadShows(ratings),
 					loadEpisodeCounts(ratings, episodes.keySet()));
 			System.out.print(options.formatter().format(summaries));
-			if (options.syncSeasons) {
-				syncSeasons(options, clientId, config.require(Config.ACCESS_TOKEN), summaries);
+			if (options.syncSeasons || options.syncShows) {
+				syncRatings(options, clientId, config.require(Config.ACCESS_TOKEN), summaries);
 			}
 		} catch (IllegalStateException | IOException e) {
 			System.err.println(e.getMessage());
@@ -61,20 +61,30 @@ public class App {
 		}
 	}
 
-	private static void syncSeasons(Options options, String clientId, String accessToken, List<ShowSummary> summaries)
+	private static void syncRatings(Options options, String clientId, String accessToken, List<ShowSummary> summaries)
 			throws IOException {
-		List<SeasonSync.Update> updates = SeasonSync.plan(summaries);
-		if (updates.isEmpty()) {
-			System.err.println("No season ratings to update (only fully rated seasons are considered).");
+		List<SeasonSync.Update> seasonUpdates = options.syncSeasons ? SeasonSync.plan(summaries) : List.of();
+		List<ShowSync.Update> showUpdates = options.syncShows ? ShowSync.plan(summaries) : List.of();
+		if (seasonUpdates.isEmpty() && showUpdates.isEmpty()) {
+			System.err.println("No ratings to update (only fully rated seasons and shows are considered).");
 			return;
 		}
-		System.err.print(SeasonSync.describe(updates));
+		System.err.print(SeasonSync.describe(seasonUpdates));
+		System.err.print(ShowSync.describe(showUpdates));
+		int total = seasonUpdates.size() + showUpdates.size();
 		if (!options.apply) {
-			System.err.println(updates.size() + " season rating(s) would change. Run again with --apply to write them to Trakt.");
+			System.err.println(total + " rating(s) would change. Run again with --apply to write them to Trakt.");
 			return;
 		}
-		int written = new RatingsWriter(RatingsWriter.DEFAULT_BASE_URL, clientId, accessToken).writeSeasons(updates);
-		System.err.println("Updated " + written + " of " + updates.size() + " season rating(s) on Trakt.");
+		RatingsWriter writer = new RatingsWriter(RatingsWriter.DEFAULT_BASE_URL, clientId, accessToken);
+		int written = 0;
+		if (!seasonUpdates.isEmpty()) {
+			written += writer.writeSeasons(seasonUpdates);
+		}
+		if (!showUpdates.isEmpty()) {
+			written += writer.writeShows(showUpdates);
+		}
+		System.err.println("Updated " + written + " of " + total + " rating(s) on Trakt.");
 	}
 
 	private static Map<Integer, Map<Integer, RatedSeason>> loadSeasons(RatingsClient ratings) {

@@ -1,9 +1,11 @@
 package cc.engeld.traktaverage;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import com.uwetrottmann.trakt5.entities.RatedEpisode;
 import com.uwetrottmann.trakt5.entities.RatedSeason;
@@ -15,10 +17,15 @@ import com.uwetrottmann.trakt5.enums.RatingsFilter;
 import com.uwetrottmann.trakt5.services.Seasons;
 import com.uwetrottmann.trakt5.services.Users;
 
+import com.uwetrottmann.trakt5.TraktV2;
+
+import retrofit2.Call;
 import retrofit2.Response;
 
 /** Fetches the current user's ratings from Trakt; every failure is reported as an IOException. */
 public class RatingsClient {
+	static final int PAGE_SIZE = 1000;
+
 	private final Users users;
 	private final Seasons seasons;
 
@@ -30,10 +37,6 @@ public class RatingsClient {
 	/** season number -> total number of episodes, for every season of the show. */
 	public Map<Integer, Integer> episodeCounts(int showId) throws IOException {
 		Response<List<Season>> response = seasons.summary(String.valueOf(showId), Extended.FULL).execute();
-		if (response.code() == 429) { // rate limited: wait as told, once
-			sleep(retryAfterSeconds(response));
-			response = seasons.summary(String.valueOf(showId), Extended.FULL).execute();
-		}
 		Map<Integer, Integer> counts = new HashMap<>();
 		for (Season season : unwrap("seasons of show " + showId, response)) {
 			if (season.number != null && season.episode_count != null) {
@@ -43,33 +46,37 @@ public class RatingsClient {
 		return counts;
 	}
 
-	private static int retryAfterSeconds(Response<?> response) {
-		try {
-			return Math.min(60, Math.max(1, Integer.parseInt(response.headers().get("Retry-After"))));
-		} catch (NumberFormatException e) {
-			return 5;
-		}
-	}
-
-	private static void sleep(int seconds) throws IOException {
-		try {
-			Thread.sleep(seconds * 1000L);
-		} catch (InterruptedException e) {
-			Thread.currentThread().interrupt();
-			throw new IOException("Interrupted", e);
-		}
-	}
-
 	public List<RatedEpisode> episodes() throws IOException {
-		return unwrap("rated episodes", users.ratingsEpisodes(UserSlug.ME, RatingsFilter.ALL, Extended.FULL).execute());
+		return allPages("rated episodes", () -> users.ratingsEpisodes(UserSlug.ME, RatingsFilter.ALL, Extended.FULL));
 	}
 
 	public List<RatedSeason> seasons() throws IOException {
-		return unwrap("rated seasons", users.ratingsSeasons(UserSlug.ME, RatingsFilter.ALL, Extended.FULL).execute());
+		return allPages("rated seasons", () -> users.ratingsSeasons(UserSlug.ME, RatingsFilter.ALL, Extended.FULL));
 	}
 
 	public List<RatedShow> shows() throws IOException {
-		return unwrap("rated shows", users.ratingsShows(UserSlug.ME, RatingsFilter.ALL, Extended.FULL).execute());
+		return allPages("rated shows", () -> users.ratingsShows(UserSlug.ME, RatingsFilter.ALL, Extended.FULL));
+	}
+
+	/**
+	 * Fetches page after page until Trakt's page count is reached. Needs the {@link PageInterceptor};
+	 * without it (or if Trakt sends no paging headers) the first response is taken as complete.
+	 */
+	static <T> List<T> allPages(String what, Supplier<Call<List<T>>> request) throws IOException {
+		List<T> all = new ArrayList<>();
+		try {
+			int page = 1;
+			Integer pageCount;
+			do {
+				PageInterceptor.request(page, PAGE_SIZE);
+				Response<List<T>> response = request.get().execute();
+				all.addAll(unwrap(what, response));
+				pageCount = TraktV2.getPageCount(response);
+			} while (pageCount != null && page++ < pageCount);
+		} finally {
+			PageInterceptor.request(0, 0);
+		}
+		return all;
 	}
 
 	private static <T> List<T> unwrap(String what, Response<List<T>> response) throws IOException {

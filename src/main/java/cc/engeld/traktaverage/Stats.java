@@ -32,4 +32,9 @@ public final class Stats {
 	public static String episodeCode(int season, int number) {
 		return String.format("S%02dE%02d", season, number);
 	}
+
+	/** Rounds half up to Trakt's 1-10 scale. */
+	public static int toTraktRating(double mean) {
+		return (int) Math.max(1, Math.min(10, Math.round(mean)));
+	}
 }

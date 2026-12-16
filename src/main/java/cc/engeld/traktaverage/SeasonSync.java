@@ -41,7 +41,7 @@ public final class SeasonSync {
 					continue;
 				}
 				double mean = season.episodes.stream().mapToInt(e -> e.rating).average().getAsDouble();
-				int rating = (int) Math.max(1, Math.min(10, Math.round(mean)));
+				int rating = Stats.toTraktRating(mean);
 				if (season.traktRating == null || season.traktRating != rating) {
 					updates.add(new Update(show.traktId, show.title, season.number, Stats.round(java.util.OptionalDouble.of(mean)),
 							rating, season.traktRating));
