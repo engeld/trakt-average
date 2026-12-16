@@ -3,8 +3,10 @@ package cc.engeld.traktaverage;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
 import org.junit.Test;
 
@@ -18,6 +20,20 @@ public class StatsTest {
 	public void averageOfNothingIsEmpty() {
 		assertFalse(Stats.average(Collections.<Integer>emptyList()).isPresent());
 		assertFalse(Stats.average(null).isPresent());
+	}
+
+	@Test
+	public void averageOverAllEpisodesWeighsLongSeasonsMore() {
+		// season 1: 10 episodes rated 6, season 2: 2 episodes rated 10
+		List<Integer> all = new ArrayList<>(Collections.nCopies(10, 6));
+		all.addAll(Arrays.asList(10, 10));
+		assertEquals(6.6667, Stats.average(all).getAsDouble(), 0.0001); // mean of season means would be 8.0
+	}
+
+	@Test
+	public void formatUsesTwoDecimals() {
+		assertEquals("8.50", Stats.format(Stats.average(Arrays.asList(8, 9))));
+		assertEquals("n/a", Stats.format(Stats.average(null)));
 	}
 
 	@Test
