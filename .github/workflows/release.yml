@@ -36,15 +36,7 @@ jobs:
       run: mvn -B verify
     - name: Determine next version
       id: version
-      run: |
-        latest=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n 1)
-        if [ -z "$latest" ]; then
-          next="v0.1.0"
-        else
-          IFS=. read -r major minor patch <<< "${latest#v}"
-          next="v${major}.${minor}.$((patch + 1))"
-        fi
-        echo "tag=$next" >> "$GITHUB_OUTPUT"
+      run: echo "tag=$(scripts/next-version.sh)" >> "$GITHUB_OUTPUT"
     - name: Generate full changelog
       uses: orhun/git-cliff-action@v4
       with:

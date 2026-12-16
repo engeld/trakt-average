@@ -1,0 +1,32 @@
+name: Workflow checks
+
+# Guards the release machinery: workflow syntax, the changelog configuration and the version script.
+on:
+  pull_request:
+    branches: [ master ]
+    paths:
+      - '.github/workflows/**'
+      - 'cliff.toml'
+      - 'scripts/**'
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    - name: Lint workflows
+      uses: raven-actions/actionlint@v2
+    - name: Test the version script
+      run: scripts/test-next-version.sh
+    - name: Preview changelog with git-cliff
+      uses: orhun/git-cliff-action@v4
+      with:
+        config: cliff.toml
+        args: --tag v0.0.0-preview --unreleased --strip header
+      env:
+        OUTPUT: PREVIEW.md
+    - name: Show changelog preview
+      run: cat PREVIEW.md >> "$GITHUB_STEP_SUMMARY"
