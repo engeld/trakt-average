@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. The file is generated
 from the commit history by the release workflow, do not edit it by hand.
 
+## v0.0.4 - 2026-12-16
+
+### CI
+- Generate changelog and release notes with git-cliff ([f3c730c](https://github.com/engeld/trakt-average/commit/f3c730c322dbfda904d538d908aa81eb83ef6e3c))
+
+
 ## v0.0.3 - 2026-12-16
 
 ### Other
