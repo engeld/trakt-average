@@ -48,6 +48,8 @@ java -Dapp.properties=/path/to/app.properties -jar target/traktaverage-0.0.1-SNA
 | --- | --- |
 | `--format table\|json` | Output format, default `table`. JSON is written to stdout only (prompts and warnings go to stderr), so it can be piped. |
 | `--no-episodes` | Only list seasons and shows, not every rated episode (table output). |
+| `--sync-seasons` | Preview setting each season's Trakt rating to its rounded average. Only seasons where every episode is rated are considered (specials are skipped); the preview goes to stderr. |
+| `--apply` | With `--sync-seasons`: actually write the ratings to Trakt. |
 | `--help` | Show usage. |
 
 For every show the report lists, per season and for the whole show, the number of rated episodes out of all episodes (`6/18`), the calculated average (two decimals) and the rating currently on Trakt. The show average is taken over all rated episodes, not over the season averages.
