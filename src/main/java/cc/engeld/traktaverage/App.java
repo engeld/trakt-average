@@ -1,6 +1,7 @@
 package cc.engeld.traktaverage;
 
 import java.io.IOException;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -14,6 +15,9 @@ import com.uwetrottmann.trakt5.TraktV2;
 import com.uwetrottmann.trakt5.entities.RatedEpisode;
 import com.uwetrottmann.trakt5.entities.RatedSeason;
 import com.uwetrottmann.trakt5.entities.RatedShow;
+import com.uwetrottmann.trakt5.entities.Settings;
+
+import retrofit2.Response;
 
 /**
  * Entry point. The report goes to stdout; prompts, warnings and errors go to
@@ -46,6 +50,10 @@ public class App {
 
 			TraktV2 trakt = new TraktClient(clientId);
 			trakt.accessToken(config.require(Config.ACCESS_TOKEN));
+			if (options.check) {
+				check(trakt, config);
+				return;
+			}
 			RatingsClient ratings = new RatingsClient(trakt.users(), trakt.seasons());
 
 			Map<Integer, Map<Integer, List<RatedEpisode>>> episodes = Grouping
@@ -64,6 +72,16 @@ public class App {
 			System.err.println(e.getMessage());
 			System.exit(1);
 		}
+	}
+
+	private static void check(TraktV2 trakt, Config config) throws IOException {
+		Response<Settings> response = trakt.users().settings().execute();
+		if (!response.isSuccessful() || response.body() == null) {
+			throw new IOException("Login check failed with HTTP " + response.code()
+					+ (response.code() == 401 ? ": delete the tokens from the config file to log in again" : ""));
+		}
+		System.out.print(AccountCheck.describe(Config.defaultPath(), response.body(), config.get(Config.TOKEN_EXPIRES_AT),
+				Instant.now()));
 	}
 
 	private static void syncRatings(Options options, String clientId, String accessToken, List<ShowSummary> summaries)

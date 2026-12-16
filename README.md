@@ -51,6 +51,7 @@ java -jar traktaverage-*.jar [options]
 | `--sync-shows` | Same for shows: preview setting each show's Trakt rating to the average of all its episodes. |
 | `--min-complete FRACTION` | With `--sync-*`: sync once this share of the episodes is rated, e.g. `0.8` or `80%`. Default `1` (every episode). The average is then taken over the rated episodes. |
 | `--apply` | With `--sync-seasons` and/or `--sync-shows`: actually write the ratings to Trakt. |
+| `--check` | Verify the configuration and login: prints the config file, the Trakt account and how long the token is valid, then exits. |
 | `--help` | Show usage. |
 
 For every show the report lists, per season and for the whole show, the number of rated episodes out of all episodes (`6/18`), the calculated average (two decimals) and the rating currently on Trakt. The show average is taken over all rated episodes, not over the season averages.

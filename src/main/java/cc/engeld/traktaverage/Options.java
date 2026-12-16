@@ -8,7 +8,7 @@ public class Options {
 		TABLE, JSON
 	}
 
-	public static final String USAGE = "Usage: traktaverage [--format table|json] [--show TITLE] [--no-episodes] [--sync-seasons] [--sync-shows] [--min-complete FRACTION] [--apply] [--help]\n"
+	public static final String USAGE = "Usage: traktaverage [--format table|json] [--show TITLE] [--no-episodes] [--sync-seasons] [--sync-shows] [--min-complete FRACTION] [--apply] [--check] [--help]\n"
 			+ "  --format   output format (default: table)\n"
 			+ "  --show     only shows whose title contains TITLE (case-insensitive)\n"
 			+ "  --no-episodes only list seasons and shows, not every rated episode (table output)\n"
@@ -18,6 +18,7 @@ public class Options {
 			+ "  --min-complete  sync seasons/shows once this share of episodes is rated, e.g. 0.8 or 80%\n"
 			+ "                  (default 1 = every episode)\n"
 			+ "  --apply    really write the ratings to Trakt (needs --sync-seasons or --sync-shows)\n"
+			+ "  --check    verify the configuration and login, show the Trakt account, then exit\n"
 			+ "  --help     show this help";
 
 	public Format format = Format.TABLE;
@@ -27,6 +28,7 @@ public class Options {
 	public double minComplete = 1.0;
 	public boolean apply;
 	public String show; // title filter, null for all shows
+	public boolean check;
 	public boolean help;
 
 	public static Options parse(String[] args) {
@@ -35,6 +37,8 @@ public class Options {
 			String arg = args[i];
 			if (arg.equals("--help") || arg.equals("-h")) {
 				options.help = true;
+			} else if (arg.equals("--check")) {
+				options.check = true;
 			} else if (arg.equals("--episodes")) {
 				options.episodes = true;
 			} else if (arg.equals("--sync-seasons")) {
