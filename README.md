@@ -13,7 +13,7 @@ Because my java was getting rusty and I wanted to brush it up a little bit. Mayb
 
 ## Screenshot?
 
-![A screenshot of 'trakt-average' in action](https://i.imgur.com/9EXsTLk.png)
+![A screenshot of 'trakt-average' in action](docs/screenshot.png)
 
 ## Configuration
 
