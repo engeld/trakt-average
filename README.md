@@ -28,13 +28,14 @@ On first run you'll be asked to authorize the app on trakt.tv; the tokens are st
 Requires JDK 11+ and Maven.
 
 ```
-mvn -q compile exec:java -Dexec.mainClass=cc.engeld.traktaverage.App
+mvn package
+java -jar target/traktaverage-0.0.1-SNAPSHOT.jar
 ```
 
 Run with a custom config location:
 
 ```
-mvn -q compile exec:java -Dexec.mainClass=cc.engeld.traktaverage.App -Dapp.properties=/path/to/app.properties
+java -Dapp.properties=/path/to/app.properties -jar target/traktaverage-0.0.1-SNAPSHOT.jar
 ```
 
 ### Run tests
