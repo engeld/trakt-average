@@ -1,0 +1,5 @@
+# Copy to ~/.config/traktaverage/app.properties (or point -Dapp.properties / $TRAKT_CONFIG at it).
+# Every key can alternatively be set as an environment variable with a TRAKT_ prefix,
+# e.g. TRAKT_CLIENT_ID. Tokens are written to this file automatically after login.
+CLIENT_ID=
+CLIENT_SECRET=

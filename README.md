@@ -15,18 +15,30 @@ Because my java was getting rusty and I wanted to brush it up a little bit. Mayb
 
 ![A screenshot of 'trakt-average' in action](https://i.imgur.com/9EXsTLk.png)
 
+## Configuration
+
+Create your own API app at <https://trakt.tv/oauth/applications> and provide its credentials either as environment variables (`TRAKT_CLIENT_ID`, `TRAKT_CLIENT_SECRET`) or in `~/.config/traktaverage/app.properties` (see `app.properties.example`). Use `-Dapp.properties=<path>` or `TRAKT_CONFIG=<path>` for a different location.
+
+On first run you'll be asked to authorize the app on trakt.tv; the tokens are stored (file mode `600`) in that file and refreshed automatically.
+
 ## How to use
 
-### Use precompiled binary
+### Build and run
 
-Download the jar (here) and run:
-`java -jar traktaverage-0.0.0-alpha.jar `
+Requires JDK 11+ and Maven.
 
-`java -jar target/traktaverage-0.0.0-alpha.jar -Dapp.properties="/Users/engeld/Dev/Workspaces/Eclipse/traktaverage/target/app.properties"`
+```
+mvn -q compile exec:java -Dexec.mainClass=cc.engeld.traktaverage.App
+```
 
-### Use the source, Luke
+Run with a custom config location:
 
-Download the source (here) and run:
-`java cc.engeld.traktaverage.App`
+```
+mvn -q compile exec:java -Dexec.mainClass=cc.engeld.traktaverage.App -Dapp.properties=/path/to/app.properties
+```
 
-`/Library/Java/JavaVirtualMachines/adoptopenjdk-14.0.1.jdk/Contents/Home/bin/java -Dfile.encoding=UTF-8 -classpath /Users/engeld/Dev/Workspaces/Eclipse/traktaverage/target/classes:/Users/engeld/.m2/repository/com/uwetrottmann/trakt5/trakt-java/6.5.0/trakt-java-6.5.0.jar:/Users/engeld/.m2/repository/com/squareup/retrofit2/retrofit/2.6.4/retrofit-2.6.4.jar:/Users/engeld/.m2/repository/com/squareup/okhttp3/okhttp/3.12.0/okhttp-3.12.0.jar:/Users/engeld/.m2/repository/com/squareup/okio/okio/1.15.0/okio-1.15.0.jar:/Users/engeld/.m2/repository/com/squareup/retrofit2/converter-gson/2.6.4/converter-gson-2.6.4.jar:/Users/engeld/.m2/repository/com/google/code/gson/gson/2.8.5/gson-2.8.5.jar:/Users/engeld/.m2/repository/org/threeten/threetenbp/1.4.1/threetenbp-1.4.1.jar:/Users/engeld/.m2/repository/org/apache/logging/log4j/log4j-api/2.13.3/log4j-api-2.13.3.jar:/Users/engeld/.m2/repository/org/apache/logging/log4j/log4j-core/2.13.3/log4j-core-2.13.3.jar cc.engeld.traktaverage.App`
+### Run tests
+
+```
+mvn test
+```
