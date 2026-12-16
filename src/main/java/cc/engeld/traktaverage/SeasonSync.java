@@ -30,14 +30,14 @@ public final class SeasonSync {
 	}
 
 	/**
-	 * Only seasons where every episode is rated (the total must be known) and whose Trakt rating
-	 * differs from the rounded average. Specials (season 0) are never touched.
+	 * Only seasons where at least the fraction minComplete of the episodes is rated (the total must
+	 * be known; 1.0 = every episode) and whose Trakt rating differs from the rounded average. Specials (season 0) are never touched.
 	 */
-	public static List<Update> plan(List<ShowSummary> shows) {
+	public static List<Update> plan(List<ShowSummary> shows, double minComplete) {
 		List<Update> updates = new ArrayList<>();
 		for (ShowSummary show : shows) {
 			for (SeasonSummary season : show.seasons) {
-				if (!isComplete(season)) {
+				if (!isComplete(season, minComplete)) {
 					continue;
 				}
 				double mean = season.episodes.stream().mapToInt(e -> e.rating).average().getAsDouble();
@@ -51,9 +51,9 @@ public final class SeasonSync {
 		return updates;
 	}
 
-	static boolean isComplete(SeasonSummary season) {
-		return season.number != 0 && season.totalEpisodes != null && season.totalEpisodes > 0
-				&& season.ratedEpisodes >= season.totalEpisodes && !season.episodes.isEmpty();
+	static boolean isComplete(SeasonSummary season, double minComplete) {
+		return season.number != 0 && !season.episodes.isEmpty()
+				&& Stats.isComplete(season.ratedEpisodes, season.totalEpisodes, minComplete);
 	}
 
 	public static String describe(List<Update> updates) {

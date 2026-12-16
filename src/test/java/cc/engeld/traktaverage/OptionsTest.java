@@ -48,4 +48,16 @@ public class OptionsTest {
 	public void showNeedsATitle() {
 		Options.parse(new String[] { "--show" });
 	}
+
+	@Test
+	public void minCompleteAcceptsFractionsAndPercentages() {
+		assertEquals(1.0, Options.parse(new String[0]).minComplete, 0);
+		assertEquals(0.8, Options.parse(new String[] { "--min-complete", "0.8" }).minComplete, 1e-9);
+		assertEquals(0.8, Options.parse(new String[] { "--min-complete=80%" }).minComplete, 1e-9);
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void minCompleteMustBeInRange() {
+		Options.parse(new String[] { "--min-complete", "1.5" });
+	}
 }

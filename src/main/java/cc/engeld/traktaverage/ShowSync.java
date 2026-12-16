@@ -28,11 +28,11 @@ public final class ShowSync {
 		}
 	}
 
-	/** Only shows where every episode is rated (the total must be known) and whose Trakt rating differs. */
-	public static List<Update> plan(List<ShowSummary> shows) {
+	/** Only shows where at least the fraction minComplete of the episodes is rated (1.0 = all) and whose Trakt rating differs. */
+	public static List<Update> plan(List<ShowSummary> shows, double minComplete) {
 		List<Update> updates = new ArrayList<>();
 		for (ShowSummary show : shows) {
-			if (show.totalEpisodes == null || show.totalEpisodes == 0 || show.ratedEpisodes < show.totalEpisodes) {
+			if (!Stats.isComplete(show.ratedEpisodes, show.totalEpisodes, minComplete)) {
 				continue;
 			}
 			double mean = show.seasons.stream().flatMap(s -> s.episodes.stream()).mapToInt(e -> e.rating).average()

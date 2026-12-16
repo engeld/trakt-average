@@ -8,13 +8,15 @@ public class Options {
 		TABLE, JSON
 	}
 
-	public static final String USAGE = "Usage: traktaverage [--format table|json] [--show TITLE] [--no-episodes] [--sync-seasons] [--sync-shows] [--apply] [--help]\n"
+	public static final String USAGE = "Usage: traktaverage [--format table|json] [--show TITLE] [--no-episodes] [--sync-seasons] [--sync-shows] [--min-complete FRACTION] [--apply] [--help]\n"
 			+ "  --format   output format (default: table)\n"
 			+ "  --show     only shows whose title contains TITLE (case-insensitive)\n"
 			+ "  --no-episodes only list seasons and shows, not every rated episode (table output)\n"
 			+ "  --sync-seasons set each fully rated season's Trakt rating to its rounded average;\n"
 			+ "                 only previews the changes unless --apply is given\n"
 			+ "  --sync-shows   same for shows: fully rated shows get the average of all their episodes\n"
+			+ "  --min-complete  sync seasons/shows once this share of episodes is rated, e.g. 0.8 or 80%\n"
+			+ "                  (default 1 = every episode)\n"
 			+ "  --apply    really write the ratings to Trakt (needs --sync-seasons or --sync-shows)\n"
 			+ "  --help     show this help";
 
@@ -22,6 +24,7 @@ public class Options {
 	public boolean episodes = true;
 	public boolean syncSeasons;
 	public boolean syncShows;
+	public double minComplete = 1.0;
 	public boolean apply;
 	public String show; // title filter, null for all shows
 	public boolean help;
@@ -53,6 +56,16 @@ public class Options {
 				if (options.show.isBlank()) {
 					throw new IllegalArgumentException("--show needs a title");
 				}
+			} else if (arg.equals("--min-complete") || arg.startsWith("--min-complete=")) {
+				String value;
+				if (arg.contains("=")) {
+					value = arg.substring(arg.indexOf('=') + 1);
+				} else if (i + 1 < args.length) {
+					value = args[++i];
+				} else {
+					throw new IllegalArgumentException("--min-complete needs a value like 0.8 or 80%");
+				}
+				options.minComplete = parseFraction(value);
 			} else if (arg.equals("--format") || arg.startsWith("--format=")) {
 				String value;
 				if (arg.contains("=")) {
@@ -75,6 +88,21 @@ public class Options {
 			throw new IllegalArgumentException("--apply only works together with --sync-seasons or --sync-shows");
 		}
 		return options;
+	}
+
+	/** "0.8" or "80%" -> 0.8; must be above 0 and at most 1. */
+	static double parseFraction(String value) {
+		try {
+			String text = value.trim();
+			double fraction = text.endsWith("%") ? Double.parseDouble(text.substring(0, text.length() - 1)) / 100
+					: Double.parseDouble(text);
+			if (fraction > 0 && fraction <= 1) {
+				return fraction;
+			}
+		} catch (NumberFormatException e) {
+			// fall through
+		}
+		throw new IllegalArgumentException("Invalid --min-complete '" + value + "' (use a value above 0 up to 1, or e.g. 80%)");
 	}
 
 	public ReportFormatter formatter() {

@@ -68,10 +68,10 @@ public class App {
 
 	private static void syncRatings(Options options, String clientId, String accessToken, List<ShowSummary> summaries)
 			throws IOException {
-		List<SeasonSync.Update> seasonUpdates = options.syncSeasons ? SeasonSync.plan(summaries) : List.of();
-		List<ShowSync.Update> showUpdates = options.syncShows ? ShowSync.plan(summaries) : List.of();
+		List<SeasonSync.Update> seasonUpdates = options.syncSeasons ? SeasonSync.plan(summaries, options.minComplete) : List.of();
+		List<ShowSync.Update> showUpdates = options.syncShows ? ShowSync.plan(summaries, options.minComplete) : List.of();
 		if (seasonUpdates.isEmpty() && showUpdates.isEmpty()) {
-			System.err.println("No ratings to update (only fully rated seasons and shows are considered).");
+			System.err.println("No ratings to update (only seasons and shows that are rated completely enough are considered, see --min-complete).");
 			return;
 		}
 		System.err.print(SeasonSync.describe(seasonUpdates));

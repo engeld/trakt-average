@@ -44,7 +44,7 @@ public class ShowSyncTest {
 				show(1, 3, null, 7, 8, 8), // 7.67 -> 8
 				show(2, 4, null, 10, 10, 10), // incomplete
 				show(3, null, null, 10), // total unknown
-				show(4, 2, 9, 9, 9))); // unchanged
+				show(4, 2, 9, 9, 9)), 1.0); // unchanged
 		assertEquals(1, updates.size());
 		assertEquals(1, updates.get(0).showId);
 		assertEquals(8, updates.get(0).rating);
@@ -70,7 +70,7 @@ public class ShowSyncTest {
 		});
 		server.start();
 		try {
-			List<ShowSync.Update> updates = ShowSync.plan(Arrays.asList(show(42, 2, null, 8, 8)));
+			List<ShowSync.Update> updates = ShowSync.plan(Arrays.asList(show(42, 2, null, 8, 8)), 1.0);
 			int written = new RatingsWriter("http://127.0.0.1:" + server.getAddress().getPort(), "cid", "tok").writeShows(updates);
 			assertEquals(1, written);
 			assertEquals(2, calls.get());

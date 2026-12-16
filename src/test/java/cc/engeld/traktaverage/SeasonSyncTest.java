@@ -48,7 +48,7 @@ public class SeasonSyncTest {
 				season(1, 3, null, 8, 8, 9), // complete -> 8.33 -> 8
 				season(2, 4, null, 10, 10, 10), // incomplete
 				season(3, null, null, 10), // total unknown
-				season(0, 1, null, 10)))); // specials
+				season(0, 1, null, 10))), 1.0); // specials
 		assertEquals(1, updates.size());
 		assertEquals(1, updates.get(0).season);
 		assertEquals(8, updates.get(0).rating);
@@ -58,7 +58,7 @@ public class SeasonSyncTest {
 	public void roundsHalfUpAndSkipsUnchangedSeasons() {
 		List<SeasonSync.Update> updates = SeasonSync.plan(Arrays.asList(show(
 				season(1, 2, 7, 7, 8), // 7.5 -> 8, was 7
-				season(2, 2, 9, 9, 9)))); // already 9
+				season(2, 2, 9, 9, 9))), 1.0); // already 9
 		assertEquals(1, updates.size());
 		assertEquals(8, updates.get(0).rating);
 		assertEquals(Integer.valueOf(7), updates.get(0).current);
@@ -79,7 +79,7 @@ public class SeasonSyncTest {
 		});
 		server.start();
 		try {
-			List<SeasonSync.Update> updates = SeasonSync.plan(Arrays.asList(show(season(1, 1, null, 8), season(2, 1, null, 6))));
+			List<SeasonSync.Update> updates = SeasonSync.plan(Arrays.asList(show(season(1, 1, null, 8), season(2, 1, null, 6))), 1.0);
 			int written = new RatingsWriter("http://127.0.0.1:" + server.getAddress().getPort(), "cid", "tok").writeSeasons(updates);
 			assertEquals(2, written);
 			assertEquals("Bearer tok", auth.get());
@@ -99,5 +99,14 @@ public class SeasonSyncTest {
 			return;
 		}
 		throw new AssertionError("expected IllegalArgumentException");
+	}
+
+	@Test
+	public void minCompleteLetsMostlyRatedSeasonsThrough() {
+		List<ShowSummary> shows = Arrays.asList(show(season(1, 10, null, 8, 8, 8, 8, 8, 8, 8, 8, 8), season(2, 10, null, 8)));
+		assertEquals(0, SeasonSync.plan(shows, 1.0).size());
+		List<SeasonSync.Update> updates = SeasonSync.plan(shows, 0.9);
+		assertEquals(1, updates.size());
+		assertEquals(1, updates.get(0).season);
 	}
 }

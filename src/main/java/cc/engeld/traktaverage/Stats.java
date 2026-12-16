@@ -37,4 +37,9 @@ public final class Stats {
 	public static int toTraktRating(double mean) {
 		return (int) Math.max(1, Math.min(10, Math.round(mean)));
 	}
+
+	/** True if rated/total reaches the fraction (1.0 = all episodes rated); an unknown or empty total never does. */
+	public static boolean isComplete(int rated, Integer total, double minComplete) {
+		return total != null && total > 0 && rated > 0 && rated >= Math.ceil(total * minComplete - 1e-9);
+	}
 }
