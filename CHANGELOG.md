@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. The file is generated
 from the commit history by the release workflow, do not edit it by hand.
 
-## Unreleased
+## v0.0.7 - 2026-12-16
 
 ### Features
 - Add --show to filter by show title ([40cd364](https://github.com/engeld/trakt-average/commit/40cd3641662cb1e7225f412defca81bf506b0014))
