@@ -3,6 +3,17 @@
 All notable changes to this project are documented here. The file is generated
 from the commit history by the release workflow, do not edit it by hand.
 
+## v0.0.6 - 2026-12-16
+
+### Features
+- Paginate ratings, retry on rate limits and add --sync-shows ([772c5b9](https://github.com/engeld/trakt-average/commit/772c5b979edbc0b7c751d0509f4ad48c6b438692))
+
+
+### Documentation
+- Update screenshot ([021fea2](https://github.com/engeld/trakt-average/commit/021fea228480e460c520d703401ea41fac1295c5))
+- Restructure README ([d455dc4](https://github.com/engeld/trakt-average/commit/d455dc48428b41dcc69bc290056672f40bb8d50d))
+
+
 ## v0.0.5 - 2026-12-16
 
 ### Features
