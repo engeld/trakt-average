@@ -2,4 +2,5 @@
 # Every key can alternatively be set as an environment variable with a TRAKT_ prefix,
 # e.g. TRAKT_CLIENT_ID. Tokens are written to this file automatically after login.
 CLIENT_ID=
-CLIENT_SECRET=
+# Optional: only for older Trakt apps that still have a client secret.
+#CLIENT_SECRET=

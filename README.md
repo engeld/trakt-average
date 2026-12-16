@@ -17,7 +17,7 @@ Because my java was getting rusty and I wanted to brush it up a little bit. Mayb
 
 ## Configuration
 
-Create your own API app at <https://trakt.tv/oauth/applications> and provide its credentials either as environment variables (`TRAKT_CLIENT_ID`, `TRAKT_CLIENT_SECRET`) or in `~/.config/traktaverage/app.properties` (see `app.properties.example`). Use `-Dapp.properties=<path>` or `TRAKT_CONFIG=<path>` for a different location.
+Create your own API app at <https://app.trakt.tv/settings/apps/api/new> (redirect URI `urn:ietf:wg:oauth:2.0:oob`, no extra permissions needed). New apps only get a **Client ID** and no Client Secret, which is all this tool needs: it signs in with the device-code flow against `auth.trakt.tv` (the Trakt library's own OAuth calls require a secret, so the app talks to the OAuth endpoints itself). The Client ID is public, but you still have to provide it, either as environment variable `TRAKT_CLIENT_ID` or in `~/.config/traktaverage/app.properties` (see `app.properties.example`). If your app was created earlier and has a secret, `CLIENT_SECRET` / `TRAKT_CLIENT_SECRET` is still honoured. Use `-Dapp.properties=<path>` or `TRAKT_CONFIG=<path>` for a different location.
 
 On first run you'll be asked to authorize the app on trakt.tv; the tokens are stored (file mode `600`) in that file and refreshed automatically.
 

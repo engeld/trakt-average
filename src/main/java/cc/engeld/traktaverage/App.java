@@ -229,12 +229,15 @@ public class App {
 
 		try {
 			Config config = Config.load(Config.defaultPath());
-			trakt = new TraktV2(config.require(Config.CLIENT_ID), config.require(Config.CLIENT_SECRET),
-					"urn:ietf:wg:oauth:2.0:oob");
+			String clientId = config.require(Config.CLIENT_ID);
+			// the secret is optional: new Trakt apps don't have one
+			TraktOAuth oauth = new TraktOAuth(TraktOAuth.DEFAULT_BASE_URL, clientId, config.get(Config.CLIENT_SECRET));
 
-			if (!Auth.authenticate(trakt, config)) {
+			if (!Auth.authenticate(oauth, config)) {
 				System.exit(1);
 			}
+			trakt = new TraktV2(clientId);
+			trakt.accessToken(config.require(Config.ACCESS_TOKEN));
 		} catch (IllegalStateException | IOException e) {
 			System.err.println(e.getMessage());
 			System.exit(1);

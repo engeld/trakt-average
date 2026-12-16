@@ -2,11 +2,10 @@ package cc.engeld.traktaverage;
 
 import java.io.IOException;
 
-import com.uwetrottmann.trakt5.TraktV2;
 import com.uwetrottmann.trakt5.entities.AccessToken;
 import com.uwetrottmann.trakt5.entities.DeviceCode;
 
-import retrofit2.Response;
+import cc.engeld.traktaverage.TraktOAuth.Result;
 
 /** OAuth handling: reuse a valid token, refresh an expired one, else run the device flow. */
 public class Auth {
@@ -16,26 +15,25 @@ public class Auth {
 	private Auth() {
 	}
 
-	/** Makes sure {@code trakt} has a usable access token; returns false if none could be obtained. */
-	public static boolean authenticate(TraktV2 trakt, Config config) throws IOException {
+	/** Makes sure the config holds a usable access token; returns false if none could be obtained. */
+	public static boolean authenticate(TraktOAuth oauth, Config config) throws IOException {
 		String accessToken = config.get(Config.ACCESS_TOKEN);
 		if (accessToken != null && !isExpired(config, System.currentTimeMillis() / 1000)) {
-			trakt.accessToken(accessToken);
 			return true;
 		}
 
 		String refreshToken = config.get(Config.REFRESH_TOKEN);
 		if (refreshToken != null) {
-			Response<AccessToken> response = trakt.refreshAccessToken(refreshToken);
-			if (response.isSuccessful() && response.body() != null) {
-				store(trakt, config, response.body());
+			Result<AccessToken> response = oauth.refresh(refreshToken);
+			if (response.isSuccessful()) {
+				store(config, response.body);
 				return true;
 			}
-			System.err.println("Refreshing the access token failed (HTTP " + response.code()
+			System.err.println("Refreshing the access token failed (HTTP " + response.code
 					+ "), starting a new login.");
 		}
 
-		return deviceFlow(trakt, config);
+		return deviceFlow(oauth, config);
 	}
 
 	static boolean isExpired(Config config, long nowSeconds) {
@@ -50,11 +48,11 @@ public class Auth {
 		}
 	}
 
-	private static boolean deviceFlow(TraktV2 trakt, Config config) throws IOException {
-		Response<DeviceCode> codeResponse = trakt.generateDeviceCode();
-		DeviceCode code = codeResponse.body();
-		if (!codeResponse.isSuccessful() || code == null) {
-			System.err.println("Could not request a device code (HTTP " + codeResponse.code() + ").");
+	private static boolean deviceFlow(TraktOAuth oauth, Config config) throws IOException {
+		Result<DeviceCode> codeResponse = oauth.generateDeviceCode();
+		DeviceCode code = codeResponse.body;
+		if (!codeResponse.isSuccessful()) {
+			System.err.println("Could not request a device code (HTTP " + codeResponse.code + ").");
 			return false;
 		}
 
@@ -72,13 +70,13 @@ public class Auth {
 				return false;
 			}
 
-			Response<AccessToken> response = trakt.exchangeDeviceCodeForAccessToken(code.device_code);
-			if (response.isSuccessful() && response.body() != null) {
-				store(trakt, config, response.body());
+			Result<AccessToken> response = oauth.exchangeDeviceCode(code.device_code);
+			if (response.isSuccessful()) {
+				store(config, response.body);
 				return true;
 			}
 
-			switch (response.code()) {
+			switch (response.code) {
 			case 400: // pending
 				break;
 			case 429: // polling too fast
@@ -88,11 +86,11 @@ public class Auth {
 			case 409:
 			case 410:
 			case 418:
-				System.err.println("Authorization failed (HTTP " + response.code()
+				System.err.println("Authorization failed (HTTP " + response.code
 						+ "): code invalid, already used, expired or denied.");
 				return false;
 			default:
-				System.err.println("Unexpected response while waiting for authorization: HTTP " + response.code());
+				System.err.println("Unexpected response while waiting for authorization: HTTP " + response.code);
 				return false;
 			}
 		}
@@ -101,10 +99,7 @@ public class Auth {
 		return false;
 	}
 
-	private static void store(TraktV2 trakt, Config config, AccessToken token) throws IOException {
-		trakt.accessToken(token.access_token);
-		trakt.refreshToken(token.refresh_token);
-
+	private static void store(Config config, AccessToken token) throws IOException {
 		config.set(Config.ACCESS_TOKEN, token.access_token);
 		config.set(Config.REFRESH_TOKEN, token.refresh_token);
 		if (token.created_at != null && token.expires_in != null) {
