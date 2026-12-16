@@ -113,7 +113,7 @@ public class App {
 	/** Total episodes per season of every show; shows that fail to load are left out. */
 	private static Map<Integer, Map<Integer, Integer>> loadEpisodeCounts(RatingsClient ratings, Set<Integer> showIds) {
 		Map<Integer, Map<Integer, Integer>> counts = new ConcurrentHashMap<>();
-		AtomicInteger done = new AtomicInteger();
+		Progress progress = new Progress(System.err, Progress.isInteractive(), "Loading season details", showIds.size());
 		AtomicInteger failed = new AtomicInteger();
 		ExecutorService pool = Executors.newFixedThreadPool(4);
 		for (Integer showId : showIds) {
@@ -123,7 +123,7 @@ public class App {
 				} catch (IOException e) {
 					failed.incrementAndGet();
 				}
-				System.err.print("\rLoading season details: " + done.incrementAndGet() + "/" + showIds.size());
+				progress.tick();
 			});
 		}
 		pool.shutdown();
@@ -132,7 +132,7 @@ public class App {
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
 		}
-		System.err.println();
+		progress.finish();
 		if (failed.get() > 0) {
 			System.err.println("Warning: could not load season details for " + failed.get()
 					+ " show(s); their episode totals are missing.");
