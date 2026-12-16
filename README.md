@@ -12,7 +12,14 @@ Every time I watch something and it gets scrobbled to Trakt, I rate the episode.
 
 ## Quick start
 
-1. Download the jar from the [latest release](../../releases/latest), or build it yourself (see [Development](#development)).
+1. Install it, either with Homebrew (also installs Java)
+
+   ```
+   brew tap engeld/trakt-average https://github.com/engeld/trakt-average
+   brew install trakt-average
+   ```
+
+   and run `traktaverage` instead of `java -jar ...` below, or download the jar from the [latest release](../../releases/latest), or build it yourself (see [Development](#development)).
 2. [Configure](#configuration) your Trakt Client ID.
 3. Run it:
 
@@ -73,7 +80,7 @@ mvn test           # tests only
 
 ### Releases
 
-Every code change (`src/` or `pom.xml`) pushed to `master` that passes the tests is published automatically as a new [release](../../releases) with the runnable jar attached. Pull requests are built and tested too; their jar is available as the `traktaverage-jar` workflow artifact.
+Every code change (`src/` or `pom.xml`) pushed to `master` that passes the tests is published automatically as a new [release](../../releases) with the runnable jar attached. The same workflow points `Formula/trakt-average.rb` (the Homebrew formula) at the new jar. Pull requests are built and tested too; their jar is available as the `traktaverage-jar` workflow artifact.
 
 ### Commit messages and changelog
 

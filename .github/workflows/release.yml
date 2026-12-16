@@ -58,13 +58,20 @@ jobs:
       run: |
         cp target/traktaverage-*-SNAPSHOT.jar "traktaverage-${TAG}.jar"
         gh release create "$TAG" "traktaverage-${TAG}.jar" --target "$GITHUB_SHA" --title "$TAG" --notes-file RELEASE_NOTES.md
-    - name: Commit changelog
+    - name: Update Homebrew formula
+      env:
+        TAG: ${{ steps.version.outputs.tag }}
+        REPO: ${{ github.repository }}
+      run: |
+        sha=$(sha256sum "traktaverage-${TAG}.jar" | cut -d' ' -f1)
+        sed -i -E "s|^  url .*|  url \"https://github.com/${REPO}/releases/download/${TAG}/traktaverage-${TAG}.jar\"|; s|^  sha256 .*|  sha256 \"${sha}\"|" Formula/trakt-average.rb
+    - name: Commit changelog and formula
       env:
         TAG: ${{ steps.version.outputs.tag }}
       run: |
         git config user.name "github-actions[bot]"
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        git add CHANGELOG.md
+        git add CHANGELOG.md Formula/trakt-average.rb
         if ! git diff --cached --quiet; then
           git commit -m "chore(changelog): update for ${TAG}"
           git pull --rebase origin master
