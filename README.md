@@ -57,3 +57,7 @@ For every show the report lists, per season and for the whole show, the number o
 ```
 mvn test
 ```
+
+## Commit messages and changelog
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org): `feat:`, `fix:`, `perf:`, `refactor:`, `test:`, `docs:`, `build:`/`deps:`, `ci:` or `chore:`, optionally with a scope (`fix(auth): ...`) and `!` for breaking changes (`feat!: ...`). The release workflow turns them into the release notes and into [`CHANGELOG.md`](CHANGELOG.md) using [git-cliff](https://git-cliff.org) (configured in `cliff.toml`). `CHANGELOG.md` is generated, don't edit it by hand. Commits without a prefix still show up, under "Other".

@@ -1,13 +1,15 @@
 name: Release
 
 # Every code change (src/ or pom.xml) pushed to master that passes the tests is published as a new
-# patch release (v0.1.0, v0.1.1, ...) with the runnable jar attached.
+# patch release (v0.1.0, v0.1.1, ...) with the runnable jar attached. The release
+# notes and CHANGELOG.md are generated from the commit messages by git-cliff.
 on:
   push:
     branches: [ master ]
     paths:
       - 'src/**'
       - 'pom.xml'
+  workflow_dispatch: # manual release, ignores the paths filter
 
 permissions:
   contents: write
@@ -43,10 +45,36 @@ jobs:
           next="v${major}.${minor}.$((patch + 1))"
         fi
         echo "tag=$next" >> "$GITHUB_OUTPUT"
+    - name: Generate full changelog
+      uses: orhun/git-cliff-action@v4
+      with:
+        config: cliff.toml
+        args: --tag ${{ steps.version.outputs.tag }}
+      env:
+        OUTPUT: CHANGELOG.md
+    - name: Generate release notes
+      uses: orhun/git-cliff-action@v4
+      with:
+        config: cliff.toml
+        args: --tag ${{ steps.version.outputs.tag }} --unreleased --strip header
+      env:
+        OUTPUT: RELEASE_NOTES.md
     - name: Create release with jar
       env:
         GH_TOKEN: ${{ github.token }}
         TAG: ${{ steps.version.outputs.tag }}
       run: |
         cp target/traktaverage-*-SNAPSHOT.jar "traktaverage-${TAG}.jar"
-        gh release create "$TAG" "traktaverage-${TAG}.jar" --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+        gh release create "$TAG" "traktaverage-${TAG}.jar" --target "$GITHUB_SHA" --title "$TAG" --notes-file RELEASE_NOTES.md
+    - name: Commit changelog
+      env:
+        TAG: ${{ steps.version.outputs.tag }}
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add CHANGELOG.md
+        if ! git diff --cached --quiet; then
+          git commit -m "chore(changelog): update for ${TAG}"
+          git pull --rebase origin master
+          git push origin HEAD:master
+        fi
