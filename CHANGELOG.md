@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. The file is generated
 from the commit history by the release workflow, do not edit it by hand.
 
+## v0.0.5 - 2026-12-16
+
+### Features
+- Sync fully rated season ratings to Trakt with --sync-seasons [--apply] ([e3b8d62](https://github.com/engeld/trakt-average/commit/e3b8d62260836e844d32bab140593f53eae2fe80))
+
+
 ## v0.0.4 - 2026-12-16
 
 ### CI
